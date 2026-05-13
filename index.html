@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MNBO SUPREME | National Biology System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&family=Syncopate:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --neon-green: #00ff88;
+            --dark-bg: #050a0e;
+            --glass-border: rgba(0, 255, 136, 0.2);
+            --type-pres: #ff9f1c; /* PPTX */
+            --type-book: #52b788; /* BOOK */
+            --type-test: #00d4ff; /* TEST */
+        }
+
+        body { margin: 0; font-family: 'Montserrat', sans-serif; background: radial-gradient(circle at top right, #0a1f18, var(--dark-bg)); color: #fff; min-height: 100vh; overflow-x: hidden; }
+        header { padding: 40px; text-align: center; }
+        h1 { font-family: 'Syncopate'; color: var(--neon-green); letter-spacing: 5px; margin: 0; text-shadow: 0 0 15px rgba(0, 255, 136, 0.3); }
+        .subtitle { opacity: 0.5; font-size: 0.7rem; letter-spacing: 4px; margin-top: 10px; text-transform: uppercase; }
+
+        .container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+
+        /* ПАНЕЛЬ УПРАВЛЕНИЯ */
+        .admin-panel { 
+            background: rgba(0, 20, 15, 0.95); border: 1px solid var(--neon-green); 
+            padding: 25px; border-radius: 20px; margin-bottom: 40px; display: none;
+            box-shadow: 0 0 30px rgba(0, 255, 136, 0.1);
+        }
+        .input-row { display: grid; grid-template-columns: 1.2fr 1fr 2fr 2fr 0.8fr; gap: 10px; }
+        input, select { background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); color: white; padding: 12px; border-radius: 10px; outline: none; }
+        .btn-pub { background: var(--neon-green); color: #000; border: none; border-radius: 10px; font-weight: 900; cursor: pointer; }
+
+        /* СЕТКА РАЗДЕЛОВ (9 ШТУК) */
+        .subjects-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
+        .subject-card { background: rgba(255,255,255,0.03); backdrop-filter: blur(10px); border: 1px solid var(--glass-border); border-radius: 20px; padding: 20px; transition: 0.3s; }
+        .subject-card:hover { border-color: var(--neon-green); transform: translateY(-5px); }
+        .subject-card h3 { border-bottom: 1px solid rgba(0, 255, 136, 0.1); padding-bottom: 15px; margin-top: 0; font-size: 1.1rem; letter-spacing: 1px; }
+
+        /* СПИСОК ФАЙЛОВ */
+        .file-item { display: flex; justify-content: space-between; align-items: center; padding: 12px; border-bottom: 1px solid rgba(255,255,255,0.05); cursor: pointer; transition: 0.2s; }
+        .file-item:hover { background: rgba(0, 255, 136, 0.08); border-radius: 10px; }
+        .file-info { display: flex; flex-direction: column; }
+        .file-name { font-size: 0.9rem; font-weight: 500; }
+        
+        .badge { font-size: 0.6rem; font-weight: 900; padding: 2px 8px; border-radius: 4px; border: 1px solid currentColor; text-transform: uppercase; }
+
+        /* ОКНО ПРЕДПРОСМОТРА */
+        #previewOverlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.95); z-index: 2000;
+            display: none; flex-direction: column; align-items: center; justify-content: center;
+        }
+        .preview-header { width: 90%; display: flex; justify-content: space-between; margin-bottom: 15px; align-items: center; }
+        .preview-content { width: 90%; height: 80%; background: #000; border: 1px solid var(--neon-green); border-radius: 15px; overflow: hidden; }
+        iframe { width: 100%; height: 100%; border: none; }
+        .close-btn { background: var(--neon-green); color: #000; padding: 8px 20px; border-radius: 5px; font-weight: 900; cursor: pointer; }
+
+        .admin-btn { position: fixed; bottom: 30px; right: 30px; background: var(--neon-green); color: #000; padding: 15px 25px; border-radius: 50px; font-weight: 900; cursor: pointer; z-index: 100; box-shadow: 0 0 20px rgba(0, 255, 136, 0.4); }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>MNBO SUPREME</h1>
+    <div class="subtitle">Management of National Biology Olympiad System</div>
+</header>
+
+<div class="container">
+    <!-- АДМИН ПАНЕЛЬ -->
+    <div class="admin-panel" id="adminPanel">
+        <h3 style="color: var(--neon-green); margin-top: 0;">+ ПАНЕЛЬ УПРАВЛЕНИЯ ПРЕДСЕДАТЕЛЯ</h3>
+        <div class="input-row">
+            <select id="selMod">
+                <option value="Цитология">🧬 Цитология</option>
+                <option value="Генетика">🧪 Генетика</option>
+                <option value="МолБио">🔬 Мол. Биология</option>
+                <option value="Анатомия">🧠 Анатомия</option>
+                <option value="Физиология">🫀 Физиология</option>
+                <option value="Ботаника">🌿 Ботаника</option>
+                <option value="Зоология">🐾 Зоология</option>
+                <option value="Микология">🍄 Микология</option>
+                <option value="Экзамены">📝 ЭКЗАМЕНЫ</option>
+            </select>
+            <select id="selType">
+                <option value="pres">Презентация</option>
+                <option value="book">Книга</option>
+                <option value="test">Тест / ОРТ</option>
+            </select>
+            <input type="text" id="fileName" placeholder="Название материала">
+            <input type="text" id="fileLink" placeholder="Прямая ссылка или Google Drive">
+            <button class="btn-pub" onclick="addMaterial()">ОПУБЛИКОВАТЬ</button>
+        </div>
+    </div>
+
+    <!-- СЕТКА ИЗ 9 РАЗДЕЛОВ -->
+    <div class="subjects-grid">
+        <div class="subject-card"><h3>🧬 ЦИТОЛОГИЯ</h3><div id="list-Цитология"></div></div>
+        <div class="subject-card"><h3>🧪 ГЕНЕТИКА</h3><div id="list-Генетика"></div></div>
+        <div class="subject-card"><h3>🔬 МОЛ. БИОЛОГИЯ</h3><div id="list-МолБио"></div></div>
+        <div class="subject-card"><h3>🧠 АНАТОМИЯ</h3><div id="list-Анатомия"></div></div>
+        <div class="subject-card"><h3>🫀 ФИЗИОЛОГИЯ</h3><div id="list-Физиология"></div></div>
+        <div class="subject-card"><h3>🌿 БОТАНИКА</h3><div id="list-Ботаника"></div></div>
+        <div class="subject-card"><h3>🐾 ЗООЛОГИЯ</h3><div id="list-Зоология"></div></div>
+        <div class="subject-card"><h3>🍄 МИКОЛОГИЯ</h3><div id="list-Микология"></div></div>
+        <div class="subject-card" style="border-color: var(--type-test);">
+            <h3 style="color: var(--type-test);">📝 ЭКЗАМЕНЫ (ОРТ/IELTS)</h3>
+            <div id="list-Экзамены"></div>
+        </div>
+    </div>
+</div>
+
+<!-- МОДАЛЬНОЕ ОКНО ПРОСМОТРА -->
+<div id="previewOverlay">
+    <div class="preview-header">
+        <h2 id="previewTitle" style="margin:0; font-size:1.2rem;"></h2>
+        <div class="close-btn" onclick="closePreview()">ЗАКРЫТЬ ×</div>
+    </div>
+    <div class="preview-content">
+        <iframe id="previewFrame" src=""></iframe>
+    </div>
+</div>
+
+<div class="admin-btn" onclick="toggleAdmin()">ADMIN CONTROL</div>
+
+<script>
+    function toggleAdmin() {
+        const p = document.getElementById('adminPanel');
+        p.style.display = (p.style.display === 'block') ? 'none' : 'block';
+    }
+
+    function addMaterial() {
+        const mod = document.getElementById('selMod').value;
+        const type = document.getElementById('selType').value;
+        const name = document.getElementById('fileName').value;
+        const link = document.getElementById('fileLink').value;
+
+        if(!name || !link) return alert("Заполните название и ссылку!");
+
+        createFileItem(mod, type, name, link);
+        
+        document.getElementById('fileName').value = '';
+        document.getElementById('fileLink').value = '';
+    }
+
+    function createFileItem(targetId, type, name, url) {
+        const container = document.getElementById('list-' + targetId);
+        const item = document.createElement('div');
+        item.className = 'file-item';
+        
+        let typeLabel = type === 'pres' ? 'PPTX' : (type === 'book' ? 'BOOK' : 'TEST');
+        let colorAttr = type === 'pres' ? 'var(--type-pres)' : (type === 'book' ? 'var(--type-book)' : 'var(--type-test)');
+
+        item.onclick = () => openPreview(url, name);
+        item.innerHTML = `
+            <span class="file-name">${name}</span>
+            <span class="badge" style="color: ${colorAttr}">${typeLabel}</span>
+        `;
+        
+        container.appendChild(item);
+    }
+
+    function openPreview(url, title) {
+        let finalUrl = url;
+        // Конвертация ссылок Google Drive для встраивания
+        if (url.includes('drive.google.com')) {
+            finalUrl = url.replace('/view', '/preview').split('?')[0];
+        }
+
+        document.getElementById('previewFrame').src = finalUrl;
+        document.getElementById('previewTitle').innerText = title;
+        document.getElementById('previewOverlay').style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closePreview() {
+        document.getElementById('previewOverlay').style.display = 'none';
+        document.getElementById('previewFrame').src = '';
+        document.body.style.overflow = 'auto';
+    }
+
+    // Предзагрузка демо-контента
+    window.onload = () => {
+        const sections = [
+            {id: 'Цитология', n: 'Органоиды клетки', t: 'pres'},
+            {id: 'Генетика', n: 'Задачи Менделя', t: 'test'},
+            {id: 'МолБио', n: 'ДНК и РНК', t: 'book'},
+            {id: 'Анатомия', n: 'Сердечно-сосудистая система', t: 'pres'},
+            {id: 'Физиология', n: 'Обмен веществ', t: 'book'},
+            {id: 'Ботаника', n: 'Ткани растений', t: 'pres'},
+            {id: 'Зоология', n: 'Хордовые животные', t: 'book'},
+            {id: 'Микология', n: 'Строение грибов', t: 'book'},
+            {id: 'Экзамены', n: 'Пробный тест ОРТ №1', t: 'test'}
+        ];
+        sections.forEach(s => createFileItem(s.id, s.t, s.n, '#'));
+    };
+</script>
+
+</body>
+</html>
