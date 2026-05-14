@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MNBO SUPREME | Official Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&family=Syncopate:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --neon-green: #00ff88;
+            --dark-bg: #050a0e;
+            --glass-border: rgba(0, 255, 136, 0.2);
+            --type-pres: #ff9f1c; --type-book: #52b788; --type-test: #00d4ff;
+        }
+        body { margin: 0; font-family: 'Montserrat', sans-serif; background: var(--dark-bg); color: #fff; min-height: 100vh; }
+        header { padding: 40px; text-align: center; }
+        h1 { font-family: 'Syncopate'; color: var(--neon-green); letter-spacing: 5px; margin: 0; }
+        .container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+        .subjects-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
+        .subject-card { background: rgba(255,255,255,0.03); border: 1px solid var(--glass-border); border-radius: 20px; padding: 20px; }
+        .file-item { display: flex; justify-content: space-between; align-items: center; padding: 12px; border-bottom: 1px solid rgba(255,255,255,0.05); cursor: pointer; transition: 0.2s; }
+        .file-item:hover { background: rgba(0, 255, 136, 0.1); border-radius: 10px; }
+        .badge { font-size: 0.6rem; font-weight: 900; padding: 2px 8px; border-radius: 4px; border: 1px solid currentColor; text-transform: uppercase; }
+        #previewOverlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); z-index: 2000; display: none; flex-direction: column; align-items: center; justify-content: center; }
+        .preview-content { width: 90%; height: 85%; background: #000; border: 1px solid var(--neon-green); border-radius: 15px; position: relative; }
+        iframe { width: 100%; height: 100%; border: none; }
+        .close-btn { position: absolute; top: -40px; right: 0; color: var(--neon-green); cursor: pointer; font-weight: 900; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>MNBO SUPREME</h1>
+    <div style="opacity: 0.5; font-size: 0.7rem; letter-spacing: 3px;">NATIONAL BIOLOGY DATABASE</div>
+</header>
+
+<div class="container">
+    <div class="subjects-grid" id="mainGrid">
+        <!-- Сюда JavaScript сам добавит все 9 разделов -->
+    </div>
+</div>
+
+<div id="previewOverlay">
+    <div class="preview-content">
+        <div class="close-btn" onclick="closePreview()">ЗАКРЫТЬ [X]</div>
+        <iframe id="previewFrame" src=""></iframe>
+    </div>
+</div>
+
+<script>
+    // === ТВОЯ БАЗА ДАННЫХ КНИГ ===
+    // Просто добавляй новые строки сюда, и они появятся на сайте навсегда!
+    const libraryData = [
+        { section: 'Цитология', type: 'book', name: 'Кэмпбелл: Биология (Цитология)', url: 'https://biophys.am/wp-content/uploads/2021/04/Campbell-Biology-11th-Edition.pdf' },
+        { section: 'Цитология', type: 'pres', name: 'Строение органоидов', url: '#' },
+        { section: 'Генетика', type: 'book', name: 'Задачи Менделя', url: '#' },
+        { section: 'МолБио', type: 'book', name: 'Структура ДНК', url: '#' },
+        { section: 'Анатомия', type: 'book', name: 'Атлас Синельникова', url: '#' },
+        { section: 'Физиология', type: 'book', name: 'Физиология человека', url: '#' },
+        { section: 'Ботаника', type: 'book', name: 'Ботаника: Высшие растения', url: '#' },
+        { section: 'Зоология', type: 'book', name: 'Зоология позвоночных', url: '#' },
+        { section: 'Микология', type: 'book', name: 'Микология: Грибы', url: '#' },
+        { section: 'Экзамены', type: 'test', name: 'Демо-тест ОРТ №1', url: '#' },
+        // Добавь остальные свои книги по этому же образцу
+    ];
+
+    const sections = ['Цитология', 'Генетика', 'МолБио', 'Анатомия', 'Физиология', 'Ботаника', 'Зоология', 'Микология', 'Экзамены'];
+
+    function initSite() {
+        const grid = document.getElementById('mainGrid');
+        
+        // Создаем карточки разделов
+        sections.forEach(s => {
+            const card = document.createElement('div');
+            card.className = 'subject-card';
+            card.innerHTML = `<h3>${s.toUpperCase()}</h3><div id="list-${s}"></div>`;
+            grid.appendChild(card);
+        });
+
+        // Заполняем их данными из массива libraryData
+        libraryData.forEach(item => {
+            const container = document.getElementById('list-' + item.section);
+            if (container) {
+                const div = document.createElement('div');
+                div.className = 'file-item';
+                div.onclick = () => openPreview(item.url, item.name);
+                
+                let color = item.type === 'pres' ? 'var(--type-pres)' : (item.type === 'book' ? 'var(--type-book)' : 'var(--type-test)');
+                
+                div.innerHTML = `
+                    <span>${item.name}</span>
+                    <span class="badge" style="color: ${color}">${item.type}</span>
+                `;
+                container.appendChild(div);
+            }
+        });
+    }
+
+    function openPreview(url, title) {
+        if(url === '#') return alert("Ссылка еще не добавлена!");
+        let finalUrl = url;
+        if (url.includes('drive.google.com')) {
+            finalUrl = url.replace('/view', '/preview').split('?')[0];
+        }
+        document.getElementById('previewFrame').src = finalUrl;
+        document.getElementById('previewOverlay').style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closePreview() {
+        document.getElementById('previewOverlay').style.display = 'none';
+        document.getElementById('previewFrame').src = '';
+        document.body.style.overflow = 'auto';
+    }
+
+    window.onload = initSite;
+</script>
+</body>
+</html>
